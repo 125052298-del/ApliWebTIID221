@@ -1,12 +1,71 @@
 {% extends 'nav_footer.html' %}
 
 {% block content %}
-<div class="p-10">
-    <h1 class="text-3xl font-bold">
-        Bienvenido, administrador ({{ nombre }})
-    </h1>
-    <p class="mt-4">
-        Este es el contenido principal de la página.
-    </p>
+<div class="p-6 md:p-10 max-w-6xl mx-auto">
+    <div class="card bg-base-100 shadow-xl border border-base-300 overflow-hidden">
+        <figure class="max-h-72 w-full overflow-hidden bg-base-300">
+            <img 
+                src="{{ url_for('static', filename='wp.png') }}" 
+                alt="Imagen de administrador" 
+                class="w-full h-72 object-cover"
+            />
+        </figure>
+        <div class="card-body">
+            <div class="badge badge-primary badge-outline">Administración</div>
+            <h1 class="card-title text-3xl font-bold mt-1">
+                Bienvenido, administrador ({{ nombre }})
+            </h1>
+            <p class="text-base-content/75 mt-2">
+                Este es el contenido principal de la página.
+            </p>
+        </div>
+    </div>
+
+    <section class="card mt-8 bg-base-100 shadow-xl border border-base-300">
+        <div class="card-body">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="card-title text-2xl">Usuarios registrados</h2>
+                <span class="badge badge-primary badge-outline">
+                    {{ listaUsuarios|length }} usuarios
+                </span>
+            </div>
+
+            <div class="overflow-x-auto mt-4">
+                <table class="table table-zebra">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in listaUsuarios %}
+                        <tr>
+                            <th>{{ usuario[0] }}</th>
+                            <td>{{ usuario[1] }} {{ usuario[2] }} {{ usuario[3] }}</td>
+                            <td>{{ usuario[4] }}</td>
+                            <td>{{ usuario[5] }}</td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-soft btn-warning">Cambiar contraseña</button>
+                                    <button type="button" class="btn btn-sm btn-soft btn-error">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-base-content/70">
+                                No hay usuarios registrados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </div>
 {% endblock %}

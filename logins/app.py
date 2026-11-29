@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_mysqldb import MySQL
 
-app = Flask(__name__, template_folder=".")
+app = Flask(__name__, template_folder="templates")
 
 # Configuración de la conexión
 app.config['MYSQL_HOST'] = 'localhost'
@@ -23,12 +23,18 @@ def home():
 @app.route("/registro", methods=["GET", "POST"])
 def registro():
     if request.method == "POST":
-        nombre = request.form["nombre"]
-        apellido_p = request.form["apellido_p"]
-        apellido_m = request.form["apellido_m"]
-        correo = request.form["correo"]
+        nombre = request.form["nombre"].strip()
+        apellido_p = request.form["apellido_p"].strip()
+        apellido_m = request.form["apellido_m"].strip()
+        correo = request.form["correo"].strip().lower()
         password = request.form["password"]
         id_rol = request.form["id_rol"]
+
+        if not all((nombre, apellido_p, apellido_m, correo, password)):
+            return render_template(
+                "registro.html",
+                error="Todos los campos son obligatorios"
+            )
 
         password_hash = generate_password_hash(password)
 
@@ -69,7 +75,7 @@ def registro():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        correo = request.form["correo"]
+        correo = request.form["correo"].strip().lower()
         password = request.form["password"]
 
         cursor = mysql.connection.cursor()
@@ -119,9 +125,25 @@ def admin():
     if session.get("rol") != "Administrador":
         return "Acceso denegado", 403
 
+    con = mysql.connection.cursor()
+    con.execute("""
+      SELECT usuarios.id,
+        usuarios.nombre,
+          usuarios.apellido_p,
+            usuarios.apellido_m, 
+            usuarios.correo, 
+            roles.nombre
+      FROM usuarios
+      INNER JOIN roles ON usuarios.id_rol = roles.id_rol
+      ORDER BY usuarios.id
+    """)
+    usuarios = con.fetchall()
+    con.close()
+
     return render_template(
         "administrador.html",
-        nombre=session["nombre"]
+        nombre=session["nombre"],
+        listaUsuarios=usuarios
     )
 
 
